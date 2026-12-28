@@ -373,6 +373,8 @@
     var a = field("When you reported it (" + zoneLabel(v.country) + ")", "datetime-local", "at", v.id);
     var ch = el("div", "field"), chl = el("label", null, "How"), cs = el("select");
     cs.name = "channel"; cs.id = "rc-" + v.id; chl.htmlFor = cs.id;
+    // no default: a channel the user did not pick must not end up in the record
+    var pick = el("option", null, "Choose how you reported"); pick.value = ""; cs.appendChild(pick);
     state.channels.forEach(function (c) { var o = el("option", null, c); o.value = c; cs.appendChild(o); });
     ch.appendChild(chl); ch.appendChild(cs);
     row.appendChild(a); row.appendChild(ch); f.appendChild(row);
@@ -448,8 +450,9 @@
   load();
   // the board and the countdowns are worked out on the server's clock: refresh them each minute
   setInterval(function () {
-    // do not wipe a half-typed report entry
-    var typed = Array.prototype.some.call(document.querySelectorAll("#panel-losses form input"), function (i) { return i.type !== "hidden" && i.type !== "checkbox" && i.value; });
+    // do not wipe a half-typed report entry, a correction in progress (its hidden supersedes), or an unsaved figure
+    var typed = Array.prototype.some.call(document.querySelectorAll("#panel-losses form input"), function (i) { return i.type !== "checkbox" && i.value; }) ||
+      !!(state && state.params.some(function (p) { var i = byId("rule-" + p.key.replace(/\./g, "-")); return i && i.value !== p.value; }));
     if (!typed) load();
   }, 60000);
 })();

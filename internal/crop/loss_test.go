@@ -274,3 +274,15 @@ func TestPackSaysItIsAWorkingLayoutAndNotSent(t *testing.T) {
 		t.Error("a paper from the other country's list was accepted")
 	}
 }
+
+// Review: the report form used to default to "Crop Insurance App", so a
+// report made at a bank was recorded as made on the app. The form now sends
+// "" until a channel is picked, and that must be refused.
+func TestAReportNeedsAChannelPicked(t *testing.T) {
+	r := New()
+	now := at(t, India, "2027-08-10T12:00")
+	l, _ := r.AddLoss(lossIn(India, "in-hailstorm", "2027-08-10T11:00"), now)
+	if _, err := r.AddEvent(Event{LossID: l.ID, At: "2027-08-10T11:30", Channel: " "}, now); err == nil || !strings.Contains(err.Error(), "choose how") {
+		t.Fatalf("a report with no channel picked: %v", err)
+	}
+}

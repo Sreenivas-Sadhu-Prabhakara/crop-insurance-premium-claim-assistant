@@ -183,3 +183,32 @@ func TestParamsRefuseBadOverrides(t *testing.T) {
 		}
 	}
 }
+
+// Review: a pasted phone or ID number used to overflow the int64 paise and
+// print a negative area with a made-up premium, and no error.
+func TestAbsurdSizesAreRefusedNotWrappedAround(t *testing.T) {
+	ps := params(t, nil)
+	for name, in := range map[string]PremiumInput{
+		"area":          {Country: India, Season: "rabi", Class: "food-oilseed", ScaleOfFinance: "48000", Area: "123456789012", AreaUnit: "ha"},
+		"both huge":     {Country: India, Season: "rabi", Class: "food-oilseed", ScaleOfFinance: "99999999999999999", Area: "999999999999999999", AreaUnit: "ha"},
+		"PH cover":      {Country: Philippines, Crop: "rice", RSBSA: "yes", Area: "4", AreaUnit: "ha", CoverPerHa: "99999999999999999999"},
+		"PH cover zero": {Country: Philippines, Crop: "rice", RSBSA: "yes", Area: "4", AreaUnit: "ha", CoverPerHa: "0"},
+	} {
+		if got, err := Premium(in, ps); err == nil {
+			t.Errorf("%s: accepted, area %s share %s", name, got.AreaHa, got.FarmerShareText)
+		}
+	}
+	// the ceiling itself still works: 100,000 ha x 1 crore per ha, 1.5%
+	got, err := Premium(PremiumInput{Country: India, Season: "rabi", Class: "food-oilseed", ScaleOfFinance: "10000000", Area: "100000", AreaUnit: "ha"}, ps)
+	if err != nil || got.FarmerShareText != "INR 15,00,00,00,000.00" {
+		t.Fatalf("at the ceiling: %v %s", err, got.FarmerShareText)
+	}
+}
+
+// Review: a notified rate equal to the cap was described as "higher".
+func TestNotifiedRateEqualToTheCapIsNotCalledHigher(t *testing.T) {
+	got, err := Premium(PremiumInput{Country: India, Season: "rabi", Class: "food-oilseed", ScaleOfFinance: "48000", Area: "1", AreaUnit: "ha", NotifiedRatePct: "1.5"}, params(t, nil))
+	if err != nil || got.FarmerShare != 72000 || strings.Contains(got.RateBasis, "higher") {
+		t.Fatalf("%v share %d basis %q", err, got.FarmerShare, got.RateBasis)
+	}
+}

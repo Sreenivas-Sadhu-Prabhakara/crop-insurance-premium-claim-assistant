@@ -6,6 +6,27 @@ import (
 	"strings"
 )
 
+// Sanity ceilings on what one policy can be, so a pasted phone number cannot
+// overflow the int64 minor units and print a negative area or premium.
+const (
+	maxArea  = 100000   // hectares or acres on one policy
+	maxPerHa = 10000000 // rupees or pesos insured per hectare
+)
+
+func perHa(field, raw string) (*big.Rat, error) {
+	r, err := ParseDecimal(field, raw, 2)
+	if err != nil {
+		return nil, err
+	}
+	if r.Sign() == 0 {
+		return nil, fmt.Errorf("%s is zero", strings.ToLower(field))
+	}
+	if r.Cmp(big.NewRat(maxPerHa, 1)) > 0 {
+		return nil, fmt.Errorf("%s %s per hectare is more than %d: check what you typed", strings.ToLower(field), strings.TrimSpace(raw), maxPerHa)
+	}
+	return r, nil
+}
+
 // acreInHa is the exact international acre in hectares.
 var acreInHa = big.NewRat(40468564224, 100000000000)
 
@@ -55,6 +76,9 @@ func areaInHa(raw, unit string) (*big.Rat, error) {
 	}
 	if a.Sign() == 0 {
 		return nil, fmt.Errorf("area is zero")
+	}
+	if a.Cmp(big.NewRat(maxArea, 1)) > 0 {
+		return nil, fmt.Errorf("area %s is more than %d: check what you typed", strings.TrimSpace(raw), maxArea)
 	}
 	switch unit {
 	case "ha":
@@ -107,12 +131,9 @@ func premiumIndia(in PremiumInput, ps Params) (PremiumResult, error) {
 	if err != nil {
 		return out, err
 	}
-	sof, err := ParseDecimal("Scale of finance", in.ScaleOfFinance, 2)
+	sof, err := perHa("Scale of finance", in.ScaleOfFinance)
 	if err != nil {
 		return out, err
-	}
-	if sof.Sign() == 0 {
-		return out, fmt.Errorf("scale of finance is zero")
 	}
 	capPct := ps.Rat(key)
 	out.Rules = []RuleRef{ps.Ref(key)}
@@ -141,6 +162,8 @@ func premiumIndia(in PremiumInput, ps Params) (PremiumResult, error) {
 		if notified.Cmp(capPct) < 0 {
 			rate = notified
 			out.RateBasis = "your notified rate, because it is below the cap"
+		} else if notified.Cmp(capPct) == 0 {
+			out.RateBasis = "the cap, which is also your notified rate; the government pays nothing on top"
 		} else {
 			out.RateBasis = "the cap; the notified rate is higher and the rest is the government's share"
 			gov := RoundHalfUp(new(big.Rat).Mul(new(big.Rat).SetInt64(out.SumInsured), pct(new(big.Rat).Sub(notified, capPct))))
@@ -178,7 +201,7 @@ func premiumPhilippines(in PremiumInput, ps Params) (PremiumResult, error) {
 	cover := ps.Rat(KeyPHCoverPerHa)
 	coverRef := ps.Ref(KeyPHCoverPerHa)
 	if strings.TrimSpace(in.CoverPerHa) != "" {
-		if cover, err = ParseDecimal("Cover per hectare", in.CoverPerHa, 2); err != nil {
+		if cover, err = perHa("Cover", in.CoverPerHa); err != nil {
 			return out, err
 		}
 		coverRef.Value, coverRef.Overridden = trimZeros(RatString(cover, 2))+" PHP per hectare (typed for this case)", true

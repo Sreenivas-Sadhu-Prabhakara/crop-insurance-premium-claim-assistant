@@ -295,6 +295,9 @@ func NewEvent(ev Event, losses []Loss, events []Event, now time.Time, id string)
 	for _, c := range Channels {
 		known = known || c == ev.Channel
 	}
+	if ev.Channel == "" {
+		return Event{}, fmt.Errorf("choose how you reported it")
+	}
 	if !known {
 		return Event{}, fmt.Errorf("channel %q is not one of the listed channels", ev.Channel)
 	}

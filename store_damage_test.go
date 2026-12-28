@@ -11,10 +11,13 @@ import (
 
 func TestDamagedDataFilesAreRefused(t *testing.T) {
 	for name, body := range map[string]string{
-		"empty":       "",
-		"cut off":     `{"version":1,"deadlines":[{"id":"a"`,
-		"not json":    "hello",
-		"bad setting": `{"version":1,"settings":{"in.cap.kharif.food":"two"}}`,
+		"empty":        "",
+		"cut off":      `{"version":1,"deadlines":[{"id":"a"`,
+		"not json":     "hello",
+		"bad setting":  `{"version":1,"settings":{"in.cap.kharif.food":"two"}}`,
+		"null":         "null",
+		"empty object": "{}",
+		"other tool":   `{"rows":[1,2,3]}`,
 	} {
 		path := filepath.Join(t.TempDir(), "register.json")
 		if err := os.WriteFile(path, []byte(body), 0o600); err != nil {

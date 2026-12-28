@@ -116,3 +116,26 @@ func TestNoDeletePathForLosses(t *testing.T) {
 		}
 	}
 }
+
+// Review: the once-a-minute refresh skipped only typed visible inputs, so it
+// wiped a report correction in progress (its hidden supersedes) and unsaved
+// figures on Rules & settings; the user's "correction" was then saved as a
+// second report and the wrong first one kept counting. There is no JS test
+// runner here, so this pins the guard and the channel placeholder in the
+// shipped file; the behaviour was checked in Chromium.
+func TestUIDoesNotWipeACorrectionInProgress(t *testing.T) {
+	raw, err := webFiles.ReadFile("web/assets/app.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	js := string(raw)
+	if strings.Contains(js, `i.type !== "hidden" && i.type !== "checkbox" && i.value`) || !strings.Contains(js, `return i.type !== "checkbox" && i.value;`) {
+		t.Error("the refresh guard ignores the hidden supersedes field again")
+	}
+	if !strings.Contains(js, `i.value !== p.value`) {
+		t.Error("the refresh guard no longer protects unsaved figures")
+	}
+	if !strings.Contains(js, `"Choose how you reported"); pick.value = ""`) {
+		t.Error("the report channel has a silent default again")
+	}
+}
