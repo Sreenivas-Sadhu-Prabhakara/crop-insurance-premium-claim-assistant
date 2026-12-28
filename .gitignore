@@ -1,0 +1,6 @@
+/crop-insurance-premium-claim-assistant
+*-data.json
+*-data.json.tmp-*
+.tmp/
+.DS_Store
+*.swp

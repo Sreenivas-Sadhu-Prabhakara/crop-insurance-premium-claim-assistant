@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Crop-Insurance Premium &amp; Claim Assistant · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Crop Insurance Assistant <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your records are stored"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Agriculture · India and the Philippines</p>
+    <h1>Crop-insurance premium and claim assistant</h1>
+    <p class="lede">Work out the farmer's share of the premium, keep every enrolment cut-off on one board, and when a crop is lost, count down the time left to report it and gather the papers a claim needs.</p>
+    <div class="who">
+      <span class="pill">Farmers, FPO and coop enrolment helpers</span>
+      <span class="pill reg">PMFBY (India) · PCIC (Philippines)</span>
+      <span class="pill">Runs on your machine, sends nothing</span>
+    </div>
+  </section>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="premium" aria-pressed="true">Premium</button>
+    <button type="button" data-tab="deadlines" aria-pressed="false">Enrolment deadlines</button>
+    <button type="button" data-tab="report" aria-pressed="false">Record a loss</button>
+    <button type="button" data-tab="losses" aria-pressed="false">Losses &amp; packs</button>
+    <button type="button" data-tab="rules" aria-pressed="false">Rules &amp; settings</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- premium -->
+  <section class="card panel" id="panel-premium">
+    <h2>Farmer's share of the premium</h2>
+    <form id="premium-form" novalidate>
+      <div class="field">
+        <label for="p-country">Country</label>
+        <select id="p-country" name="country">
+          <option value="IN">India: PMFBY</option>
+          <option value="PH">Philippines: PCIC rice and corn</option>
+        </select>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="p-area">Area insured</label>
+          <div class="inp"><input type="text" inputmode="decimal" id="p-area" name="area" placeholder="e.g. 1.5" autocomplete="off"></div>
+        </div>
+        <div class="field">
+          <label for="p-unit">Unit</label>
+          <select id="p-unit" name="areaUnit">
+            <option value="ha">hectares (ha)</option>
+            <option value="acre">acres</option>
+          </select>
+        </div>
+      </div>
+      <div data-country="IN">
+        <div class="row2">
+          <div class="field">
+            <label for="p-season">Season</label>
+            <select id="p-season" name="season">
+              <option value="kharif">Kharif</option>
+              <option value="rabi">Rabi</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="p-class">Crop group</label>
+            <select id="p-class" name="class">
+              <option value="food-oilseed">Food grain, pulse or oilseed</option>
+              <option value="commercial-horticultural">Commercial or horticultural</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="p-sof">Sum insured per hectare, INR <span class="hint">the scale of finance notified for your district and crop</span></label>
+          <div class="inp"><input type="text" inputmode="decimal" id="p-sof" name="scaleOfFinance" placeholder="from your State's notification" autocomplete="off"></div>
+        </div>
+        <div class="field">
+          <label for="p-rate">Notified premium rate, % <span class="hint">for your district and crop; leave blank if you do not know it</span></label>
+          <div class="inp"><input type="text" inputmode="decimal" id="p-rate" name="notifiedRatePct" placeholder="blank = show only the most you can be charged" autocomplete="off"></div>
+        </div>
+      </div>
+      <div data-country="PH" hidden>
+        <div class="row2">
+          <div class="field">
+            <label for="p-crop">Crop</label>
+            <select id="p-crop" name="crop">
+              <option value="rice">Rice</option>
+              <option value="corn">Corn</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="p-rsbsa">Listed in RSBSA?</label>
+            <select id="p-rsbsa" name="rsbsa">
+              <option value="unknown">Not sure</option>
+              <option value="yes">Yes, listed</option>
+              <option value="no">No</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="p-cover">Cover per hectare, PHP <span class="hint">blank = the published figure under Rules &amp; settings</span></label>
+          <div class="inp"><input type="text" inputmode="decimal" id="p-cover" name="coverPerHa" placeholder="blank = published cover" autocomplete="off"></div>
+        </div>
+        <p class="hint">Not sure about the RSBSA listing? The <a href="https://sreenivas-sadhu-prabhakara.github.io/rsbsa-registry-subsidy-eligibility/">RSBSA Registry &amp; Subsidy Eligibility</a> tool helps check it.</p>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Work it out</button></div>
+    </form>
+    <div id="premium-result" class="printable" hidden></div>
+  </section>
+
+  <!-- deadlines -->
+  <section class="card panel" id="panel-deadlines" hidden>
+    <h2>Enrolment cut-off dates by crop and season</h2>
+    <p class="hint">Cut-off dates are set by State and crop in India and by PCIC office in the Philippines, and they move every year. None is built in. Type each one from the notice it came from. If you mean to insure a crop but do not know its date yet, add it with the date blank. The board then shows that you do not know your deadline.</p>
+    <div class="counts" id="board-counts"></div>
+    <div id="board"></div>
+    <p class="empty" id="board-empty" hidden>Nothing on the board. An empty board means nothing has been entered, not that nothing is due.</p>
+
+    <h3 class="sub" id="deadline-heading">Add a crop to the board</h3>
+    <form id="deadline-form" novalidate>
+      <input type="hidden" name="id" id="d-id">
+      <div class="row2">
+        <div class="field">
+          <label for="d-country">Country</label>
+          <select id="d-country" name="country">
+            <option value="IN">India</option>
+            <option value="PH">Philippines</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="d-region">Place <span class="hint">State and district, or province</span></label>
+          <input type="text" id="d-region" name="region" placeholder="e.g. Raichur, Karnataka" autocomplete="off">
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="d-season">Season</label>
+          <input type="text" id="d-season" name="season" placeholder="e.g. Kharif 2027 or Wet season 2027" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="d-crop">Crop</label>
+          <input type="text" id="d-crop" name="crop" placeholder="e.g. Paddy" autocomplete="off">
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="d-for">For whom <span class="hint">farmer or group; may be blank</span></label>
+          <input type="text" id="d-for" name="forWhom" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="d-cutoff">Last day to enrol <span class="hint">blank if not known yet</span></label>
+          <div class="inp"><input type="date" id="d-cutoff" name="cutoff"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="d-source">Where the date came from <span class="hint">notice, bank, CSC, PCIC office</span></label>
+        <input type="text" id="d-source" name="source" autocomplete="off">
+      </div>
+      <div class="row2">
+        <div class="field check">
+          <input type="checkbox" id="d-enrolled" name="enrolled">
+          <label for="d-enrolled">Enrolled</label>
+        </div>
+        <div class="field">
+          <label for="d-ref">Application or receipt number</label>
+          <input type="text" id="d-ref" name="enrolledRef" autocomplete="off">
+        </div>
+      </div>
+      <div class="field">
+        <label for="d-notes">Notes</label>
+        <input type="text" id="d-notes" name="notes" autocomplete="off">
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save</button>
+        <button class="btn ghost" type="button" id="d-cancel" hidden>Cancel edit</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- record a loss -->
+  <section class="card panel" id="panel-report" hidden>
+    <h2 id="loss-heading">Record a crop loss</h2>
+    <p class="hint" id="loss-correcting" hidden></p>
+    <p class="hint">A saved loss cannot be edited or deleted. To fix a mistake, use "Correct this loss" on it: that saves a new record that names the old one, and both stay visible. Nothing here is sent to anyone.</p>
+    <form id="loss-form" novalidate>
+      <input type="hidden" name="supersedes" id="l-supersedes">
+      <div class="row2">
+        <div class="field">
+          <label for="l-country">Country</label>
+          <select id="l-country" name="country">
+            <option value="IN">India: PMFBY</option>
+            <option value="PH">Philippines: PCIC</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="l-cause">What caused the loss</label>
+          <select id="l-cause" name="cause"></select>
+        </div>
+      </div>
+      <p class="note" id="l-cause-note" hidden></p>
+      <div class="field check" id="l-notified-field" hidden>
+        <input type="checkbox" id="l-notified" name="stateNotified">
+        <label for="l-notified">My State has notified this cover for my crop and season</label>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="l-occurred">When the loss happened <span class="hint" id="l-zone">India time (IST)</span></label>
+          <div class="inp"><input type="datetime-local" id="l-occurred" name="occurredAt"></div>
+        </div>
+        <div class="field">
+          <label for="l-area">Area affected, ha</label>
+          <input type="text" inputmode="decimal" id="l-area" name="areaAffected" placeholder="e.g. 0.8" autocomplete="off">
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="l-farmer">Farmer</label>
+          <input type="text" id="l-farmer" name="farmer" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="l-policy">Policy or application number</label>
+          <input type="text" id="l-policy" name="policyRef" autocomplete="off">
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="l-crop">Crop</label>
+          <input type="text" id="l-crop" name="crop" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="l-season">Season</label>
+          <input type="text" id="l-season" name="season" placeholder="e.g. Kharif 2027" autocomplete="off">
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="l-region">Village and district</label>
+          <input type="text" id="l-region" name="region" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="l-plot">Plot <span class="hint">survey, khasra or lot number</span></label>
+          <input type="text" id="l-plot" name="plotRef" autocomplete="off">
+        </div>
+      </div>
+      <div class="field">
+        <label for="l-insurer">Reporting to <span class="hint">insurer, bank or office</span></label>
+        <input type="text" id="l-insurer" name="insurer" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="l-desc">What happened</label>
+        <textarea id="l-desc" name="description" rows="3"></textarea>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="l-given">A reporting deadline you were given <span class="hint">optional</span></label>
+          <div class="inp"><input type="datetime-local" id="l-given" name="givenDeadline"></div>
+        </div>
+        <div class="field">
+          <label for="l-givenby">Who gave it</label>
+          <input type="text" id="l-givenby" name="givenBy" placeholder="e.g. PCIC provincial office" autocomplete="off">
+        </div>
+      </div>
+      <div class="btnrow">
+        <button class="btn ghost" type="button" id="l-now">Loss happened just now</button>
+        <button class="btn primary" type="submit">Save the loss</button>
+        <button class="btn ghost" type="button" id="l-cancel" hidden>Cancel correction</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- losses -->
+  <section class="card panel" id="panel-losses" hidden>
+    <h2>Losses, reporting windows and packs</h2>
+    <p class="hint">A loss counts as reported only when you record that you reported it. This tool prepares the text. It never sends it.</p>
+    <div id="losses"></div>
+    <p class="empty" id="losses-empty" hidden>No losses recorded.</p>
+  </section>
+
+  <!-- rules -->
+  <section class="card panel" id="panel-rules" hidden>
+    <h2>The figures this tool uses</h2>
+    <p class="hint">Each figure shows its source and the date that source was checked. A figure marked <span class="basis reported">news report</span> comes from a news report quoting an official and may differ by region. Change a figure here when the rules change. A changed figure is shown as "your figure" wherever it is used. Losses already recorded keep the reporting window they were recorded with.</p>
+    <form id="rules-form" novalidate>
+      <div id="rules"></div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save figures</button></div>
+    </form>
+    <h3 class="sub">Where your records are</h3>
+    <p class="hint">Everything is in one file on this machine: <code id="data-file-2"></code>. Only someone who can open that file on this computer can read it. Nothing is sent anywhere.</p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed · not legal or insurance advice</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

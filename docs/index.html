@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Crop-Insurance Premium &amp; Claim Assistant · Open MSME</title>
+<meta name="description" content="A free tool that runs on your own computer: it works out a farmer's share of the PMFBY (India) or PCIC (Philippines) crop-insurance premium, tracks enrolment cut-off dates by crop and season, and on a loss counts down the reporting window and prepares the report and the list of papers to gather.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Crop Insurance Assistant <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Agriculture · India and the Philippines</p>
+    <h1>Crop-insurance premium and claim assistant</h1>
+    <p class="lede">Smallholders miss enrolment windows, do not know what share of the premium is theirs, and lose claims because a loss was reported late or the papers were not ready. This tool works out the farmer's share, keeps every cut-off on one board, and on a loss counts down the time left to report it.</p>
+    <div class="who">
+      <span class="pill">Farmers, FPO and coop enrolment helpers</span>
+      <span class="pill reg">PMFBY (India) · PCIC (Philippines)</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>Farmer's share of the premium</h3><p>India: the lower of the premium rate notified for your district and crop and the PMFBY cap (2% kharif, 1.5% rabi food and oilseed crops, 5% commercial and horticultural). With no notified rate it shows only the most you can be charged. Philippines: the 2026 free cover for RSBSA-listed rice and corn farmers, and 10% on the area above 3 ha, always marked as an estimate.</p></div>
+      <div class="feat"><h3>Enrolment deadlines by crop and season</h3><p>You type each cut-off from the notice it came from, because they are set by State and crop and move every year. A crop with no date yet is shown as a problem, not as "nothing due". Look-alike entries ("Kharif 2027" and "kharif-2027") are refused.</p></div>
+      <div class="feat"><h3>Loss: the reporting window</h3><p>For PMFBY localised and post-harvest losses, a 72-hour countdown from the time the loss happened, on India's clock. For PCIC, no deadline is printed until you enter the one your PCIC office gives you.</p></div>
+      <div class="feat"><h3>Loss: the pack</h3><p>The report text (download, copy, print, or open in WhatsApp or SMS on your own phone) and a checklist of papers to gather. It is this tool's own working layout, not a prescribed form.</p></div>
+    </div>
+
+    <h2>A worked example (made up)</h2>
+    <p>These figures are invented to show the arithmetic. Do not copy them: the sum insured per hectare and the premium rate for your crop are in your State's notification.</p>
+    <pre tabindex="0"><code>Rabi wheat, 3 acres, sum insured INR 48,000 per hectare, notified rate 3.2%
+
+Area           3 acre x 0.40468564224        = 1.21405693 ha
+Sum insured    48,000.00 x 1.21405693 ha    = INR 58,274.73   (to the paisa)
+Rate charged   lower of 3.2% and rabi cap 1.5% = 1.5%
+Farmer share   58,274.73 x 1.5%             = INR 874.12      (874.12095 rounded half up)
+Government     58,274.73 x (3.2% - 1.5%)    = INR 990.67
+
+Philippines, rice, RSBSA-listed, 3.8 ha, cover PHP 25,000 per ha
+Free           3 ha
+Paid           0.8 ha x 25,000 x 10%        = PHP 2,000.00    (ESTIMATE)
+
+Hailstorm Mon 28 Dec 2026 21:00 IST  ->  report by Thu 31 Dec 2026 21:00 IST</code></pre>
+
+    <h2>How to run it</h2>
+    <ol class="steps">
+      <li>Install Go 1.25 or later.</li>
+      <li>Get the code and build it: <code>go build</code> in the folder.</li>
+      <li>Run <code>./crop-insurance-premium-claim-assistant</code> and open <code>http://127.0.0.1:8080</code>. Use <code>-data</code> to choose where the data file goes and <code>-addr</code> to change the port.</li>
+    </ol>
+    <pre tabindex="0"><code>go build
+./crop-insurance-premium-claim-assistant -addr 127.0.0.1:8080 -data ./crop-insurance-premium-claim-assistant-data.json</code></pre>
+
+    <h2>The rules it uses</h2>
+    <ul>
+      <li>PMFBY farmer share caps: 2% kharif and 1.5% rabi for food and oilseed crops, 5% for commercial and horticultural crops (<a href="https://static.pib.gov.in/WriteReadData/specificdocs/documents/2026/aug/doc_9735_20260829_18493301.pdf">PIB, August 2026</a>).</li>
+      <li>PMFBY loss report within 72 hours (<a href="https://eparlib.nic.in/bitstream/123456789/977813/1/AU3866.pdf">Parliament question reply</a>). Wild animal attack is an add-on cover and paddy inundation is again a localised-calamity cover from Kharif 2026, both only where the State has notified them, reported on the Crop Insurance App with geotagged photos (<a href="https://pib.gov.in/PressReleasePage.aspx?PRID=2191224">PIB</a>).</li>
+      <li>PCIC 2026: rice and corn cover PHP 25,000 per hectare (<a href="https://www.da.gov.ph/pcic-gets-bigger-budget-to-shield-filipino-farmers/">Department of Agriculture</a>). Free cover for RSBSA-listed farmers with 0.25 to 3 ha, 10% on extra area (<a href="https://www.sunstar.com.ph/davao/only-1-in-4-farmers-enrolled-in-crop-insurance-amid-el-ni%C3%B1o">SunStar news report quoting a PCIC officer: may differ by region</a>).</li>
+    </ul>
+    <p>Every figure can be changed under Rules &amp; settings when the rules change. A changed figure is shown as "your figure" wherever it is used.</p>
+
+    <h2>Related tools</h2>
+    <ul>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/rsbsa-registry-subsidy-eligibility/">RSBSA Registry &amp; Subsidy Eligibility</a>: check the RSBSA listing the PCIC free cover depends on.</li>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/fpo-member-shareholding-registry/">FPO Member &amp; Shareholding Registry</a>: the member list an FPO helper enrols from.</li>
+    </ul>
+
+    <div class="note">
+      <p><strong>What it does not do.</strong> It does not enrol anyone, file a claim or send a report: it makes no network connection at all. It has no enrolment dates built in, no PCIC reporting deadline, no premium figure for farmers who are not RSBSA-listed or have under 0.25 ha, and no figures for PCIC crops other than rice and corn. The report text and the list of papers are this tool's own working layout. Ask your insurer, bank, CSC or PCIC office for the current form and list before you file. It is not legal or insurance advice and does not make any claim succeed.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
