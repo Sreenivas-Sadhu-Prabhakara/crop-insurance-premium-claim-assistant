@@ -40,7 +40,7 @@ a.btn { display: inline-block; text-decoration: none; }
 .basis { display: inline-block; font-family: var(--mono); font-size: .7rem; padding: 2px 7px; border-radius: 5px;
   border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink-2); white-space: nowrap; }
 .basis.official { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); }
-.basis.reported { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); }
+.basis.reported { color: var(--ink); border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); }
 .basis.yours { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); }
 
 /* counts */
