@@ -36,7 +36,9 @@ func do(t *testing.T, srv *Server, method, target string, body any) *httptest.Re
 		reader = bytes.NewReader(raw)
 	}
 	rec := httptest.NewRecorder()
-	srv.ServeHTTP(rec, httptest.NewRequest(method, target, reader))
+	req := httptest.NewRequest(method, target, reader)
+	req.Header.Set("Content-Type", "application/json")
+	srv.ServeHTTP(rec, req)
 	return rec
 }
 
@@ -137,5 +139,20 @@ func TestUIDoesNotWipeACorrectionInProgress(t *testing.T) {
 	}
 	if !strings.Contains(js, `"Choose how you reported"); pick.value = ""`) {
 		t.Error("the report channel has a silent default again")
+	}
+}
+
+// Review: writes accepted any content type, so a page on another site could
+// plant a loss record, which can never be deleted, with a plain-text POST.
+func TestWritesNeedJSON(t *testing.T) {
+	srv := newTestServer(t, filepath.Join(t.TempDir(), "d.json"))
+	body := `{"country":"IN","farmer":"x","crop":"y","cause":"in-hailstorm","occurredAt":"2027-08-10T15:00"}`
+	rec := httptest.NewRecorder()
+	req := httptest.NewRequest("POST", "/api/loss", strings.NewReader(body))
+	req.Header.Set("Content-Type", "text/plain")
+	srv.ServeHTTP(rec, req)
+	st := decode[stateResponse](t, do(t, srv, "GET", "/api/state", nil))
+	if rec.Code != http.StatusBadRequest || len(st.Losses) != 0 {
+		t.Fatalf("a plain-text POST was taken: %d, %d losses", rec.Code, len(st.Losses))
 	}
 }

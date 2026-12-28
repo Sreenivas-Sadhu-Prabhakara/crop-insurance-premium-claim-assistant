@@ -2,10 +2,12 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"io/fs"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/sreenivas-sadhu-prabhakara/crop-insurance-premium-claim-assistant/internal/crop"
@@ -233,6 +235,12 @@ func (s *Server) handleSettings(w http.ResponseWriter, r *http.Request) {
 }
 
 func decodeBody(r *http.Request, target any) error {
+	// A page on another site can send a plain-text POST to this address without
+	// asking, and a loss so planted could never be deleted; it cannot send JSON
+	// without a preflight this server never answers.
+	if !strings.HasPrefix(r.Header.Get("Content-Type"), "application/json") {
+		return errors.New("send the request as application/json")
+	}
 	decoder := json.NewDecoder(io.LimitReader(r.Body, maxBodyBytes))
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(target); err != nil {
